@@ -99,13 +99,18 @@ async function get(url, fetchImpl) {
   }
 }
 
-async function discover(origin, fetchImpl) {
-  const robots = await get(`${origin}/robots.txt`, fetchImpl);
-  const starts = [...robots.text.matchAll(/^\s*sitemap:\s*(\S+)/gim)].map((m) => m[1]);
-  starts.push(`${origin}/sitemap_index.xml`, `${origin}/sitemap.xml`, `${origin}/wp-sitemap.xml`);
+// Child sitemaps that hold posts go last, so the page limit fills with
+// service and location pages before blog archives.
+const POSTISH = /post|blog|article|news|tag|category|author/i;
+export function orderChildSitemaps(locs) {
+  return [...locs.filter((l) => !POSTISH.test(l)), ...locs.filter((l) => POSTISH.test(l))];
+}
+
+// Read one sitemap tree (an index and all its children) completely.
+async function readTree(start, origin, fetchImpl, seen) {
+  const host = new URL(origin).host;
   const pages = new Set();
-  const seen = new Set();
-  const queue = [...new Set(starts)];
+  const queue = [start];
   while (queue.length && seen.size < 60) {
     const sm = queue.shift();
     if (seen.has(sm)) continue;
@@ -113,18 +118,27 @@ async function discover(origin, fetchImpl) {
     const r = await get(sm, fetchImpl);
     if (r.status !== 200 || !/<(urlset|sitemapindex)/i.test(r.text)) continue;
     const { isIndex, locs } = parseSitemap(r.text);
+    if (isIndex) { queue.push(...orderChildSitemaps(locs)); continue; }
     for (const loc of locs) {
-      if (isIndex) queue.push(loc);
-      else {
-        try {
-          const u = new URL(loc);
-          if (u.host === new URL(origin).host && !SKIP_EXT.test(u.pathname)) pages.add(u.origin + u.pathname);
-        } catch {}
-      }
+      try {
+        const u = new URL(loc);
+        if (u.host === host && !SKIP_EXT.test(u.pathname)) pages.add(u.origin + u.pathname);
+      } catch {}
     }
-    if (pages.size) break; // first working sitemap tree wins
   }
-  return [...pages];
+  return pages;
+}
+
+async function discover(origin, fetchImpl) {
+  const robots = await get(`${origin}/robots.txt`, fetchImpl);
+  const starts = [...robots.text.matchAll(/^\s*sitemap:\s*(\S+)/gim)].map((m) => m[1]);
+  starts.push(`${origin}/sitemap_index.xml`, `${origin}/sitemap.xml`, `${origin}/wp-sitemap.xml`);
+  const seen = new Set();
+  for (const start of new Set(starts)) {
+    const pages = await readTree(start, origin, fetchImpl, seen);
+    if (pages.size) return [...pages]; // first working sitemap tree wins, read in full
+  }
+  return [];
 }
 
 export async function crawlSite(startUrl, { limit = 150, concurrency = 4, fetchImpl = fetch } = {}) {
