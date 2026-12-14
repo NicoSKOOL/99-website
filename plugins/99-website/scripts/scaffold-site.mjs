@@ -7,6 +7,10 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const DEFAULT = path.join(path.dirname(fileURLToPath(import.meta.url)), "../templates/astro-starter");
 const SKIP = new Set(["node_modules", "dist", ".astro", ".wrangler"]);
+// Astro route files whose real names ("[...path].astro") break zip installs
+// (the "..." reads as path traversal), so the template ships them renamed.
+const RENAME = { "catch-all-path.astro.tpl": "[...path].astro" };
+const target = (rel) => path.join(path.dirname(rel), RENAME[path.basename(rel)] ?? path.basename(rel));
 
 function list(dir, base = dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
@@ -21,11 +25,11 @@ export function scaffoldSite(siteDir, templateDir = DEFAULT) {
   const created = [];
   const skipped = [];
   for (const rel of list(templateDir)) {
-    const to = path.join(dest, rel);
-    if (fs.existsSync(to)) { skipped.push(rel); continue; }
+    const to = path.join(dest, target(rel));
+    if (fs.existsSync(to)) { skipped.push(target(rel)); continue; }
     fs.mkdirSync(path.dirname(to), { recursive: true });
     fs.copyFileSync(path.join(templateDir, rel), to);
-    created.push(rel);
+    created.push(target(rel));
   }
   return { created, skipped };
 }
