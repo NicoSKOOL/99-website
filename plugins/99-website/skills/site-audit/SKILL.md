@@ -1,6 +1,6 @@
 ---
 name: site-audit
-description: Use after seo-foundation, before any deploy, or on any Astro site to get an honest score. Builds the production site, runs the three SEO gates and Lighthouse mobile (median of 3 per page template), and writes one prioritised fix list to audits/audit-<label>.md. Never changes the site.
+description: Use after seo-foundation, before any deploy, or on any Astro site to get an honest score. Builds the production site, runs the three SEO gates and Lighthouse mobile (median of 3 per page template), and writes one prioritised fix list to audits/audit-LABEL.md. Never changes the site.
 ---
 
 # Site audit (the honest starting score)

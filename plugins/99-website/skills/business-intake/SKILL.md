@@ -1,6 +1,6 @@
 ---
 name: business-intake
-description: Use when starting a new 99-website build, onboarding a business, or rebuilding an existing website. Learns the business by interview (new build) or by crawling the old site and asking only about gaps (rebuild), and writes everything into sites/<slug>/business/ for every later step to read. Ends at Checkpoint 1 (business facts approved).
+description: Use when starting a new 99-website build, onboarding a business, or rebuilding an existing website. Learns the business by interview (new build) or by crawling the old site and asking only about gaps (rebuild), and writes everything into the site's business folder (sites/SLUG/business/) for every later step to read. Ends at Checkpoint 1 (business facts approved).
 ---
 
 # Business intake

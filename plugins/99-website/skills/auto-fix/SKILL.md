@@ -1,6 +1,6 @@
 ---
 name: auto-fix
-description: Use after site-audit when anything is below 99 or a SEO gate fails. Fixes the prioritised list in the templates and content, re-audits, and keeps a fix only if nothing else got worse. Stops after 3 passes and reports what is left. Works on any Astro site in sites/<slug>/site.
+description: Use after site-audit when anything is below 99 or a SEO gate fails. Fixes the prioritised list in the templates and content, re-audits, and keeps a fix only if nothing else got worse. Stops after 3 passes and reports what is left. Works on any Astro site in the site folder (sites/SLUG/site).
 ---
 
 # Auto-fix (the loop to 99)
